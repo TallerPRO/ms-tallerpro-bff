@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: ms-tallerpro-bff
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Proxy hacia los microservicios: el BFF es el unico destino del API Gateway y
+          # reparte por prefijo. El header Authorization se reenvia tal cual (cada
+          # microservicio revalida el JWT y decide por rol con @PreAuthorize).
+          # Los endpoints propios del BFF viven en /api/bff/** (controladores, no rutas).
+          routes:
+            - id: jobs
+              uri: ${tallerpro.bff.jobs-url}
+              predicates:
+                # /api/v1/admin/kafka/**: administrador de Kafka (EP5), vive en jobs; solo rol Admin.
+                - Path=/api/v1/ordenes/**,/api/v1/admin/kafka/**
+
+            - id: catalog
+              uri: ${tallerpro.bff.catalog-url}
+              predicates:
+                - Path=/api/v1/talleres/**,/api/v1/servicios/**
+
+            - id: report
+              uri: ${tallerpro.bff.report-url}
+              predicates:
+                - Path=/api/report/**
+
+            - id: audit
+              uri: ${tallerpro.bff.audit-url}
+              predicates:
+                - Path=/api/audit/**
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:tenant-id}/v2.0
+          audiences: api://${AZURE_API_CLIENT_ID:api-client-id}
+
+server:
+  port: ${SERVER_PORT:8084}
+
+tallerpro:
+  security:
+    # false -> desarrollo local sin tenant de Azure: no valida el JWT (los microservicios
+    # tambien deben correr con TALLERPRO_JWT_ENABLED=false).
+    jwt-enabled: ${TALLERPRO_JWT_ENABLED:true}
+  bff:
+    jobs-url: ${JOBS_URL:http://localhost:8081}
+    catalog-url: ${CATALOG_URL:http://localhost:8082}
+    report-url: ${REPORT_URL:http://localhost:8085}
+    audit-url: ${AUDIT_URL:http://localhost:8086}
+    # Llamadas del detalle agregado (/api/bff/**).
+    connect-timeout: ${BFF_CONNECT_TIMEOUT:2s}
+    read-timeout: ${BFF_READ_TIMEOUT:5s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

@@ -1,0 +1,30 @@
+# Perfil de PRODUCCION del BFF (SPRING_PROFILES_ACTIVE=prod). Se superpone a application.yml.
+#  - Sin valores por defecto para tenant ni audience: si falta una variable, el arranque falla.
+#  - JOBS_URL / CATALOG_URL / REPORT_URL / AUDIT_URL las fija docker-compose.prod.yml.
+#  - La validacion JWT queda fija en true (no depende de TALLERPRO_JWT_ENABLED).
+#  - Actuator reducido a /actuator/health sin detalles.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID}/v2.0
+          audiences: ${AZURE_API_CLIENT_ID},api://${AZURE_API_CLIENT_ID}  # token v2: aud = client id pelado
+
+tallerpro:
+  security:
+    jwt-enabled: true
+  bff:
+    jobs-url: ${JOBS_URL}
+    catalog-url: ${CATALOG_URL}
+    report-url: ${REPORT_URL}
+    audit-url: ${AUDIT_URL}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
