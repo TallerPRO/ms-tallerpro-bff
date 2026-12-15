@@ -101,6 +101,7 @@ class ProxyRoutingTests {
         assertThat(get("/api/report/kpis").statusCode()).isEqualTo(200);
         assertThat(get("/api/audit/timeline").statusCode()).isEqualTo(200);
         assertThat(get("/api/v1/admin/kafka/topics").statusCode()).isEqualTo(200);
+        assertThat(get("/api/v1/admin/rabbit/queues").statusCode()).isEqualTo(200);
 
         assertThat(RECIBIDAS).containsExactly(
                 "jobs|GET /api/v1/ordenes?estado=RECEPCIONADA|Bearer token-del-usuario",
@@ -108,7 +109,8 @@ class ProxyRoutingTests {
                 "catalog|GET /api/v1/servicios|Bearer token-del-usuario",
                 "report|GET /api/report/kpis|Bearer token-del-usuario",
                 "audit|GET /api/audit/timeline|Bearer token-del-usuario",
-                "jobs|GET /api/v1/admin/kafka/topics|Bearer token-del-usuario");
+                "jobs|GET /api/v1/admin/kafka/topics|Bearer token-del-usuario",
+                "jobs|GET /api/v1/admin/rabbit/queues|Bearer token-del-usuario");
     }
 
     @Test

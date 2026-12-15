@@ -14,8 +14,9 @@ spring:
             - id: jobs
               uri: ${tallerpro.bff.jobs-url}
               predicates:
-                # /api/v1/admin/kafka/**: administrador de Kafka (EP5), vive en jobs; solo rol Admin.
-                - Path=/api/v1/ordenes/**,/api/v1/admin/kafka/**
+                # /api/v1/admin/kafka/** y /api/v1/admin/rabbit/**: administradores de Kafka y
+                # RabbitMQ, viven en jobs; solo rol Admin.
+                - Path=/api/v1/ordenes/**,/api/v1/admin/kafka/**,/api/v1/admin/rabbit/**
 
             - id: catalog
               uri: ${tallerpro.bff.catalog-url}
